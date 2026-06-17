@@ -1,0 +1,7 @@
+mlruns/1/models/m-854bc478b2c64d95b4816c823129682a/
+datasets/housing.csv
+uv.lock
+.env
+__pycache__/
+*.pyc
+.idea/

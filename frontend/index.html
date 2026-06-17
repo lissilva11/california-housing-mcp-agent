@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>California Housing AI Assistant</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-soft: #f8fafc;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+      --shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #f7fafe 0%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    .app {
+      min-height: 100vh;
+      padding: 24px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 780px;
+    }
+
+    .status-pill {
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px minmax(480px, 1fr) 340px;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .chat-log {
+      margin-top: 14px;
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      min-height: 300px;
+      max-height: 460px;
+      overflow: auto;
+    }
+
+    .message {
+      padding: 11px 12px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+      width: fit-content;
+      max-width: 95%;
+    }
+
+    .message.assistant {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .message.user {
+      margin-left: auto;
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .chat-empty {
+      display: grid;
+      place-items: center;
+      min-height: 100%;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+      padding: 24px 10px;
+    }
+
+    .quick-prompts {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1e40af;
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .chat-input {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .chat-note {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="range"]:focus-visible,
+    button:focus-visible {
+      outline: 2px solid #93c5fd;
+      outline-offset: 2px;
+    }
+
+    .prediction-header {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .tab-button {
+      background: #ffffff;
+      color: #1f2937;
+      border: 1px solid var(--border);
+    }
+
+    .tab-button:hover {
+      background: #f8fafc;
+    }
+
+    .tab-button.active {
+      background: #dbeafe;
+      border-color: #93c5fd;
+      color: #1e40af;
+    }
+
+    .tab-pane[hidden] {
+      display: none;
+    }
+
+    .form-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .field-head strong {
+      font-size: 13px;
+    }
+
+    .field-head span {
+      font-size: 13px;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .field small {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .api-config {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel-soft);
+      display: grid;
+      gap: 7px;
+    }
+
+    .api-config label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .api-config input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    button {
+      border: 0;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+      background: #64748b;
+    }
+
+    button.secondary {
+      background: #ffffff;
+      color: #1f2937;
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: #f8fafc;
+    }
+
+    .result-card {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid #dbeafe;
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+    }
+
+    .result-card p {
+      margin: 0;
+      color: #1e3a8a;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .result-price {
+      margin-top: 4px;
+      font-size: 34px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1;
+    }
+
+    .result-explanation {
+      margin-top: 8px;
+      color: #1f2937;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .result-meta {
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .json-panel {
+      margin-top: 14px;
+      border-radius: 16px;
+      border: 1px solid #1f2937;
+      background: #0f172a;
+      padding: 12px;
+      color: #e2e8f0;
+    }
+
+    .json-panel h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: #bfdbfe;
+      letter-spacing: 0.1px;
+    }
+
+    .json-view {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 12px;
+      line-height: 1.45;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      max-height: 250px;
+      overflow: auto;
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .metrics-grid {
+      margin-top: 12px;
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .metric {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 21px;
+      line-height: 1.1;
+      margin-bottom: 3px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .trace-list {
+      margin-top: 10px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .trace-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: start;
+      gap: 8px;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .trace-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 1px;
+    }
+
+    .trace-icon.ok {
+      background: var(--success);
+    }
+
+    .trace-icon.warn {
+      background: var(--warning);
+      color: #111827;
+    }
+
+    .trace-item strong {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    .trace-item span {
+      color: var(--muted);
+    }
+
+    .meta-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 12px;
+      font-size: 13px;
+    }
+
+    .meta-grid dt {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .meta-grid dd {
+      margin: 0;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .upload-zone {
+      margin-top: 12px;
+      border: 1.5px dashed #93c5fd;
+      background: #eff6ff;
+      border-radius: 18px;
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .upload-zone strong {
+      color: #1e3a8a;
+      font-size: 15px;
+    }
+
+    .upload-zone p {
+      margin: 0;
+      color: #1f2937;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .upload-zone small {
+      color: var(--muted);
+      font-size: 12px;
+      display: block;
+      line-height: 1.4;
+    }
+
+    .upload-controls {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .upload-controls input[type="file"] {
+      font-size: 12px;
+      color: #1f2937;
+      max-width: 100%;
+    }
+
+    .batch-status {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #1f2937;
+      background: #dbeafe;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .batch-table-wrap {
+      margin-top: 14px;
+      max-height: min(56vh, 520px);
+      overflow-x: auto;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 660px;
+      font-size: 13px;
+    }
+
+    thead {
+      background: #f8fafc;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #f8fafc;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .table-empty {
+      text-align: center;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .error-cell {
+      color: #991b1b;
+      font-weight: 600;
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 1260px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .metrics-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .app {
+        padding: 14px;
+      }
+
+      .brand h1 {
+        font-size: 21px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .metrics-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .chat-input {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .actions button {
+        width: 100%;
+      }
+
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">CH</div>
+        <div>
+          <h1>California Housing AI Assistant</h1>
+          <p>Frontend educativo para inferencia, batch scoring, chatbot y observabilidad MLOps.</p>
+        </div>
+      </div>
+      <div class="status-pill">Staging · FastAPI /predict</div>
+    </header>
+
+    <main class="layout">
+      <aside class="card">
+        <h2>Chatbot del modelo</h2>
+        <div class="subtitle">Ayuda didáctica y explicación de predicciones</div>
+
+        <div id="chatLog" class="chat-log" aria-live="polite">
+          <div id="chatEmptyState" class="chat-empty">Escribe tu primera pregunta para iniciar el chat con el agente real.</div>
+        </div>
+
+        <div class="quick-prompts">
+          <button class="chip" type="button" data-prompt="Explícame qué significa MedInc">Explícame qué significa MedInc</button>
+          <button class="chip" type="button" data-prompt="¿Qué problemas tendría este modelo en producción?">¿Qué problemas tendría este modelo en producción?</button>
+          <button class="chip" type="button" data-prompt="Genera una explicación de negocio de la predicción">Genera una explicación de negocio de la predicción</button>
+        </div>
+
+        <div class="chat-input">
+          <input id="chatInput" type="text" placeholder="Pregunta sobre el modelo..." />
+          <button id="chatSendButton" type="button">Enviar</button>
+        </div>
+        <div class="chat-note">Historial en memoria local del navegador. Se reinicia al recargar la página.</div>
+      </aside>
+
+      <section class="card">
+        <div class="panel-tabs" role="tablist" aria-label="Panel principal">
+          <button class="tab-button active" type="button" role="tab" aria-selected="true" aria-controls="tabSingle" id="tabSingleButton" data-tab-target="tabSingle">Predicción individual</button>
+          <button class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="tabBatch" id="tabBatchButton" data-tab-target="tabBatch">Predicción batch</button>
+        </div>
+
+        <div id="tabSingle" class="tab-pane" role="tabpanel" aria-labelledby="tabSingleButton">
+          <div class="prediction-header">
+            <div>
+              <h2>Predicción individual</h2>
+              <div class="subtitle">Inferencia online conectada a FastAPI</div>
+            </div>
+          </div>
+
+          <div id="featureForm" class="form-grid"></div>
+
+          <div class="api-config">
+            <label for="apiBaseUrl">API Base URL</label>
+            <input id="apiBaseUrl" type="text" value="http://127.0.0.1:8000" />
+          </div>
+
+          <div class="actions">
+            <button id="predictButton" type="button">Predecir precio</button>
+            <button id="resetButton" class="secondary" type="button">Restaurar ejemplo</button>
+          </div>
+
+          <div class="result-card" id="resultCard">
+            <p>Precio estimado</p>
+            <div class="result-price" id="resultPrice">$0</div>
+            <div class="result-explanation" id="resultExplanation">Ajusta variables y pulsa "Predecir precio" para consultar la API.</div>
+            <div class="result-meta" id="resultMeta">Sin request enviada todavía.</div>
+          </div>
+
+          <div class="json-panel">
+            <h3>JSON request/response</h3>
+            <pre class="json-view" id="jsonView"></pre>
+          </div>
+        </div>
+
+        <div id="tabBatch" class="tab-pane" role="tabpanel" aria-labelledby="tabBatchButton" hidden>
+          <h2>Predicción batch</h2>
+          <div class="subtitle">Subida de CSV y validación del contrato de datos</div>
+
+          <div class="upload-zone" role="region" aria-label="Zona de subida CSV">
+            <strong>Arrastra un CSV o selecciona un fichero</strong>
+            <p>La inferencia batch procesa el CSV contra el mismo modelo de predicción individual.</p>
+            <small>Columnas esperadas: MedInc, HouseAge, AveRooms, AveBedrms, Population, AveOccup, Latitude, Longitude</small>
+            <small id="batchMaxRowsHint">Límite de filas (BATCH_MAX_ROWS): 20641</small>
+            <div class="upload-controls">
+              <input id="batchFileInput" type="file" accept=".csv,text/csv" />
+              <button id="batchPredictButton" type="button">Procesar batch</button>
+            </div>
+            <div id="batchStatus" class="batch-status">Selecciona un CSV para ejecutar inferencia batch.</div>
+          </div>
+
+          <div class="batch-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>row_id</th>
+                  <th>MedInc</th>
+                  <th>HouseAge</th>
+                  <th>Latitude</th>
+                  <th>Longitude</th>
+                  <th>prediction</th>
+                  <th>approx_value_usd</th>
+                  <th>error</th>
+                </tr>
+              </thead>
+              <tbody id="batchTableBody">
+                <tr>
+                  <td colspan="8" class="table-empty">Sin ejecución batch todavía.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="footer-note">El endpoint esperado es <code>/batch-predict</code> en la misma base URL configurada para el panel individual.</div>
+        </div>
+      </section>
+
+	      <aside class="side-stack">
+	        <section class="card">
+	          <h2>Observabilidad batch</h2>
+	          <div class="subtitle">Placeholder de métricas de entrada tras ejecutar batch</div>
+	          <div class="metrics-grid">
+	            <div class="metric">
+	              <strong id="obsRowsTotal">--</strong>
+	              <span>Filas recibidas</span>
+	            </div>
+	            <div class="metric">
+	              <strong id="obsSchemaValidRate">--</strong>
+	              <span>Schema válido</span>
+	            </div>
+	            <div class="metric">
+	              <strong id="obsInvalidRowRate">--</strong>
+	              <span>Filas inválidas</span>
+	            </div>
+	            <div class="metric">
+	              <strong id="obsDuplicateRowRate">--</strong>
+	              <span>Filas duplicadas</span>
+	            </div>
+	          </div>
+	        </section>
+
+	        <section class="card">
+	          <h2>Trazabilidad batch</h2>
+	          <div class="subtitle">Placeholder actualizado con el último resultado batch</div>
+	          <div class="trace-list">
+	            <div class="trace-item">
+	              <div class="trace-icon ok" id="traceSchemaIcon">·</div>
+	              <div>
+	                <strong id="traceSchemaTitle">Schema</strong>
+	                <span id="traceSchemaDetail">Pendiente de ejecutar batch.</span>
+	              </div>
+	            </div>
+	            <div class="trace-item">
+	              <div class="trace-icon ok" id="traceBatchIcon">·</div>
+	              <div>
+	                <strong id="traceBatchTitle">Estado batch</strong>
+	                <span id="traceBatchDetail">Sin resultados todavía.</span>
+	              </div>
+	            </div>
+	            <div class="trace-item">
+	              <div class="trace-icon warn" id="traceMetricsIcon">·</div>
+	              <div>
+	                <strong id="traceMetricsTitle">Métricas de entrada</strong>
+	                <span id="traceMetricsDetail">Sin métricas aún.</span>
+	              </div>
+	            </div>
+	            <div class="trace-item">
+	              <div class="trace-icon ok" id="traceRequestIcon">·</div>
+	              <div>
+	                <strong>Request registrada</strong>
+	                <span>request_id: <span id="traceRequestId">--</span></span>
+	              </div>
+	            </div>
+	          </div>
+	        </section>
+
+        <section class="card">
+          <h2>Metadata del modelo</h2>
+          <dl class="meta-grid">
+            <dt>Nombre</dt><dd>california-housing</dd>
+            <dt>Versión</dt><dd>v3</dd>
+            <dt>Runtime</dt><dd>FastAPI</dd>
+            <dt>Registry</dt><dd>MLflow</dd>
+            <dt>Entorno</dt><dd>staging</dd>
+          </dl>
+        </section>
+      </aside>
+    </main>
+
+  </div>
+
+  <script>
+    const featureConfig = {
+      MedInc: { label: 'Ingreso medio de la zona', min: 0.5, max: 15, step: 0.1, value: 6.2 },
+      HouseAge: { label: 'Edad media de las viviendas', min: 1, max: 52, step: 1, value: 28 },
+      AveRooms: { label: 'Habitaciones medias por hogar', min: 1, max: 12, step: 0.1, value: 5.7 },
+      AveBedrms: { label: 'Dormitorios medios por hogar', min: 0.5, max: 3, step: 0.1, value: 1.1 },
+      Population: { label: 'Población del bloque censal', min: 100, max: 8000, step: 100, value: 2100 },
+      AveOccup: { label: 'Ocupación media por hogar', min: 1, max: 8, step: 0.1, value: 2.8 },
+      Latitude: { label: 'Latitud geográfica', min: 32, max: 42, step: 0.1, value: 37.8 },
+      Longitude: { label: 'Longitud geográfica', min: -124, max: -114, step: 0.1, value: -122.2 }
+    };
+
+    const DEFAULT_API_BASE_URL = 'http://127.0.0.1:8000/api/v1';
+    const API_BASE_STORAGE_KEY = 'ch_api_base_url';
+    const BATCH_MAX_ROWS = 20641;
+
+    const initialValues = Object.fromEntries(
+      Object.entries(featureConfig).map(([key, cfg]) => [key, cfg.value])
+    );
+
+    let currentValues = { ...initialValues };
+    let latestPredictionUsd = null;
+    const chatHistory = [];
+    let agentInputItems = [];
+    let isChatLoading = false;
+
+    const featureForm = document.getElementById('featureForm');
+    const resultPrice = document.getElementById('resultPrice');
+    const resultExplanation = document.getElementById('resultExplanation');
+    const resultMeta = document.getElementById('resultMeta');
+	    const jsonView = document.getElementById('jsonView');
+	    const traceRequestId = document.getElementById('traceRequestId');
+	    const obsRowsTotal = document.getElementById('obsRowsTotal');
+	    const obsSchemaValidRate = document.getElementById('obsSchemaValidRate');
+	    const obsInvalidRowRate = document.getElementById('obsInvalidRowRate');
+	    const obsDuplicateRowRate = document.getElementById('obsDuplicateRowRate');
+	    const traceSchemaIcon = document.getElementById('traceSchemaIcon');
+	    const traceBatchIcon = document.getElementById('traceBatchIcon');
+	    const traceMetricsIcon = document.getElementById('traceMetricsIcon');
+	    const traceRequestIcon = document.getElementById('traceRequestIcon');
+	    const traceSchemaTitle = document.getElementById('traceSchemaTitle');
+	    const traceBatchTitle = document.getElementById('traceBatchTitle');
+	    const traceMetricsTitle = document.getElementById('traceMetricsTitle');
+	    const traceSchemaDetail = document.getElementById('traceSchemaDetail');
+	    const traceBatchDetail = document.getElementById('traceBatchDetail');
+	    const traceMetricsDetail = document.getElementById('traceMetricsDetail');
+	    const chatInput = document.getElementById('chatInput');
+    const chatLog = document.getElementById('chatLog');
+    const chatEmptyState = document.getElementById('chatEmptyState');
+    const chatSendButton = document.getElementById('chatSendButton');
+    const quickPromptButtons = document.querySelectorAll('[data-prompt]');
+    const apiBaseInput = document.getElementById('apiBaseUrl');
+    const predictButton = document.getElementById('predictButton');
+    const resetButton = document.getElementById('resetButton');
+    const batchFileInput = document.getElementById('batchFileInput');
+    const batchPredictButton = document.getElementById('batchPredictButton');
+    const batchStatus = document.getElementById('batchStatus');
+    const batchTableBody = document.getElementById('batchTableBody');
+    const batchMaxRowsHint = document.getElementById('batchMaxRowsHint');
+    const tabButtons = document.querySelectorAll('[data-tab-target]');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+
+    function formatCurrency(value) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+      }).format(value);
+    }
+
+    function valuePrecision(step) {
+      const stepText = String(step);
+      const dot = stepText.indexOf('.');
+      return dot === -1 ? 0 : stepText.length - dot - 1;
+    }
+
+    function getValues() {
+      return { ...currentValues };
+    }
+
+    function normalizeApiBaseUrl(url) {
+      return String(url || '').trim().replace(/\/+$/, '');
+    }
+
+    function applyApiBaseUrl(url) {
+      const normalized = normalizeApiBaseUrl(url);
+      const value = normalized || DEFAULT_API_BASE_URL;
+      apiBaseInput.value = value;
+      window.localStorage.setItem(API_BASE_STORAGE_KEY, value);
+      updateJsonOnly();
+    }
+
+    function getApiBaseUrl() {
+      return normalizeApiBaseUrl(apiBaseInput.value);
+    }
+
+    function getApiV1BaseUrl() {
+      const base = getApiBaseUrl();
+      if (base.endsWith('/api/v1')) {
+        return base;
+      }
+      return `${base}/api/v1`;
+    }
+
+    function getPredictEndpoint() {
+      return `${getApiV1BaseUrl()}/predict`;
+    }
+
+    function getBatchPredictEndpoint() {
+      return `${getApiV1BaseUrl()}/batch-predict`;
+    }
+
+    function getAgentChatEndpoint() {
+      return `${getApiV1BaseUrl()}/agent/chat`;
+    }
+
+    function setPredictLoading(isLoading) {
+      predictButton.disabled = isLoading;
+      resetButton.disabled = isLoading;
+      predictButton.textContent = isLoading ? 'Prediciendo...' : 'Predecir precio';
+    }
+
+    function setBatchLoading(isLoading) {
+      batchPredictButton.disabled = isLoading;
+      batchFileInput.disabled = isLoading;
+      batchPredictButton.textContent = isLoading ? 'Procesando...' : 'Procesar batch';
+    }
+
+	    function renderJsonPayload(payload) {
+	      jsonView.textContent = JSON.stringify(payload, null, 2);
+	    }
+
+	    function formatPercentageFromRate(rate) {
+	      const numericRate = Number(rate);
+	      if (!Number.isFinite(numericRate)) {
+	        return '--';
+	      }
+	      return `${(numericRate * 100).toFixed(1)}%`;
+	    }
+
+	    function setTraceIconState(iconElement, state) {
+	      if (!iconElement) {
+	        return;
+	      }
+	      iconElement.classList.remove('ok', 'warn');
+	      if (state === 'ok') {
+	        iconElement.classList.add('ok');
+	        iconElement.textContent = '✓';
+	        return;
+	      }
+	      if (state === 'warn') {
+	        iconElement.classList.add('warn');
+	        iconElement.textContent = '!';
+	        return;
+	      }
+	      iconElement.textContent = '·';
+	    }
+
+	    function resetBatchPlaceholders() {
+	      obsRowsTotal.textContent = '--';
+	      obsSchemaValidRate.textContent = '--';
+	      obsInvalidRowRate.textContent = '--';
+	      obsDuplicateRowRate.textContent = '--';
+	      traceSchemaTitle.textContent = 'Schema';
+	      traceSchemaDetail.textContent = 'Pendiente de ejecutar batch.';
+	      traceBatchTitle.textContent = 'Estado batch';
+	      traceBatchDetail.textContent = 'Sin resultados todavía.';
+	      traceMetricsTitle.textContent = 'Métricas de entrada';
+	      traceMetricsDetail.textContent = 'Sin métricas aún.';
+	      traceRequestId.textContent = '--';
+	      setTraceIconState(traceSchemaIcon, 'neutral');
+	      setTraceIconState(traceBatchIcon, 'neutral');
+	      setTraceIconState(traceMetricsIcon, 'neutral');
+	      setTraceIconState(traceRequestIcon, 'neutral');
+	    }
+
+	    function renderBatchPlaceholdersFromResult(payload, requestId, latencyMs) {
+	      const summary = payload && typeof payload.summary === 'object' ? payload.summary : {};
+	      const inputMetrics = payload && typeof payload.input_metrics === 'object'
+	        ? payload.input_metrics
+	        : {};
+	      const totalRows = Number(summary.total_rows);
+	      const validRows = Number(summary.valid_rows);
+	      const invalidRows = Number(summary.invalid_rows);
+	      const duplicateRowRate = Number(inputMetrics.duplicate_row_rate);
+	      const invalidRowRate = Number(inputMetrics.invalid_row_rate);
+	      const schemaValidRate = Number(inputMetrics.schema_valid_rate);
+	      const modelUri = typeof summary.model_uri === 'string' && summary.model_uri
+	        ? summary.model_uri
+	        : 'n/a';
+	      const missingColumnsCount = Number(inputMetrics.missing_columns_count);
+	      const extraColumnsCount = Number(inputMetrics.extra_columns_count);
+
+	      obsRowsTotal.textContent = Number.isFinite(totalRows) ? String(totalRows) : '--';
+	      obsSchemaValidRate.textContent = formatPercentageFromRate(schemaValidRate);
+	      obsInvalidRowRate.textContent = formatPercentageFromRate(invalidRowRate);
+	      obsDuplicateRowRate.textContent = formatPercentageFromRate(duplicateRowRate);
+
+	      traceSchemaTitle.textContent = 'Schema validado';
+	      traceSchemaDetail.textContent = `missing_columns=${Number.isFinite(missingColumnsCount) ? missingColumnsCount : 'n/a'} · extra_columns=${Number.isFinite(extraColumnsCount) ? extraColumnsCount : 'n/a'}`;
+	      setTraceIconState(traceSchemaIcon, Number.isFinite(missingColumnsCount) && missingColumnsCount === 0 ? 'ok' : 'warn');
+
+	      traceBatchTitle.textContent = 'Batch ejecutado';
+	      traceBatchDetail.textContent = `OK (${latencyMs} ms) · válidas ${Number.isFinite(validRows) ? validRows : 'n/a'}/${Number.isFinite(totalRows) ? totalRows : 'n/a'} · inválidas ${Number.isFinite(invalidRows) ? invalidRows : 'n/a'} · model_uri ${modelUri}`;
+	      setTraceIconState(traceBatchIcon, 'ok');
+
+	      traceMetricsTitle.textContent = 'Métricas de entrada';
+	      traceMetricsDetail.textContent = `schema_valid_rate=${formatPercentageFromRate(schemaValidRate)} · invalid_row_rate=${formatPercentageFromRate(invalidRowRate)} · duplicate_row_rate=${formatPercentageFromRate(duplicateRowRate)}`;
+	      setTraceIconState(traceMetricsIcon, Number.isFinite(invalidRowRate) && invalidRowRate > 0 ? 'warn' : 'ok');
+
+	      traceRequestId.textContent = requestId;
+	      setTraceIconState(traceRequestIcon, 'ok');
+	    }
+
+	    function renderBatchPlaceholdersFromError(requestId, detailMessage) {
+	      resetBatchPlaceholders();
+	      traceSchemaTitle.textContent = 'Schema';
+	      traceSchemaDetail.textContent = 'No se pudo completar la validación por error.';
+	      traceBatchTitle.textContent = 'Estado batch';
+	      traceBatchDetail.textContent = detailMessage;
+	      traceMetricsTitle.textContent = 'Métricas de entrada';
+	      traceMetricsDetail.textContent = 'No disponibles por fallo de ejecución.';
+	      traceRequestId.textContent = requestId;
+	      setTraceIconState(traceSchemaIcon, 'warn');
+	      setTraceIconState(traceBatchIcon, 'warn');
+	      setTraceIconState(traceMetricsIcon, 'warn');
+	      setTraceIconState(traceRequestIcon, 'ok');
+	    }
+
+    function setChatLoading(isLoading) {
+      isChatLoading = isLoading;
+      chatInput.disabled = isLoading;
+      chatSendButton.disabled = isLoading;
+      chatSendButton.textContent = isLoading ? 'Enviando...' : 'Enviar';
+      quickPromptButtons.forEach((button) => {
+        button.disabled = isLoading;
+      });
+    }
+
+    function bootstrapChatHistoryFromDom() {
+      chatHistory.length = 0;
+      chatLog.querySelectorAll('.message').forEach((node) => {
+        const role = node.classList.contains('user') ? 'user' : 'assistant';
+        const content = node.textContent ? node.textContent.trim() : '';
+        if (!content) {
+          return;
+        }
+        chatHistory.push({ role, content });
+      });
+    }
+
+    function setActiveTab(targetId) {
+      tabPanes.forEach((pane) => {
+        pane.hidden = pane.id !== targetId;
+      });
+
+      tabButtons.forEach((button) => {
+        const isActive = button.getAttribute('data-tab-target') === targetId;
+        button.classList.toggle('active', isActive);
+        button.setAttribute('aria-selected', String(isActive));
+      });
+    }
+
+    function extractErrorMessage(errorBody, fallback) {
+      if (typeof errorBody === 'string' && errorBody.trim()) {
+        return errorBody;
+      }
+
+      if (errorBody && typeof errorBody === 'object') {
+        if (typeof errorBody.detail === 'string' && errorBody.detail.trim()) {
+          return errorBody.detail;
+        }
+        if (Array.isArray(errorBody.detail)) {
+          const detailMessages = errorBody.detail
+            .map((item) => (item && typeof item.msg === 'string' ? item.msg : ''))
+            .filter(Boolean);
+          if (detailMessages.length > 0) {
+            return detailMessages.join(' | ');
+          }
+        }
+      }
+
+      return fallback;
+    }
+
+    function buildFeatureFields() {
+      const fragment = document.createDocumentFragment();
+
+      Object.entries(featureConfig).forEach(([name, cfg]) => {
+        const wrapper = document.createElement('label');
+        wrapper.className = 'field';
+
+        const head = document.createElement('div');
+        head.className = 'field-head';
+
+        const key = document.createElement('strong');
+        key.textContent = name;
+
+        const value = document.createElement('span');
+        value.id = `${name}Value`;
+        value.textContent = cfg.value.toFixed(valuePrecision(cfg.step));
+
+        head.appendChild(key);
+        head.appendChild(value);
+
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.min = String(cfg.min);
+        slider.max = String(cfg.max);
+        slider.step = String(cfg.step);
+        slider.value = String(cfg.value);
+        slider.id = name;
+
+        slider.addEventListener('input', () => {
+          const parsed = parseFloat(slider.value);
+          currentValues[name] = parsed;
+          value.textContent = parsed.toFixed(valuePrecision(cfg.step));
+          updateJsonOnly();
+        });
+
+        const hint = document.createElement('small');
+        hint.textContent = cfg.label;
+
+        wrapper.appendChild(head);
+        wrapper.appendChild(slider);
+        wrapper.appendChild(hint);
+
+        fragment.appendChild(wrapper);
+      });
+
+      featureForm.appendChild(fragment);
+    }
+
+    function generateRequestId() {
+      const now = new Date();
+      const parts = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, '0'),
+        String(now.getDate()).padStart(2, '0')
+      ];
+      const time = [
+        String(now.getHours()).padStart(2, '0'),
+        String(now.getMinutes()).padStart(2, '0'),
+        String(now.getSeconds()).padStart(2, '0')
+      ].join('');
+      return `req_${parts.join('_')}_${time}`;
+    }
+
+    function estimatePrice(values) {
+      const coastalBoost = values.Longitude < -121 && values.Latitude > 36 ? 85000 : 25000;
+      const incomeImpact = values.MedInc * 42000;
+      const ageImpact = Math.max(0, 52 - values.HouseAge) * 900;
+      const densityPenalty = values.AveOccup > 4 ? -30000 : 8000;
+      const roomImpact = values.AveRooms * 6500;
+      return Math.round(incomeImpact + ageImpact + coastalBoost + densityPenalty + roomImpact);
+    }
+
+    function createExplanation(values, prediction) {
+      const parts = [];
+
+      if (values.MedInc >= 6) {
+        parts.push('MedInc elevado impulsa la estimación al alza.');
+      } else {
+        parts.push('MedInc más bajo limita parte del valor estimado.');
+      }
+
+      if (values.Longitude < -121 && values.Latitude > 36) {
+        parts.push('La localización simulada favorece un precio mayor.');
+      } else {
+        parts.push('La localización aporta un efecto moderado en esta simulación.');
+      }
+
+      if (values.AveOccup > 4) {
+        parts.push('La ocupación media alta puede indicar un outlier de densidad.');
+      }
+
+      if (prediction > 350000) {
+        parts.unshift('Predicción alta.');
+      } else if (prediction < 220000) {
+        parts.unshift('Predicción baja.');
+      } else {
+        parts.unshift('Predicción intermedia.');
+      }
+
+      return parts.join(' ');
+    }
+
+    async function updatePrediction() {
+      const values = getValues();
+      const requestId = generateRequestId();
+      const endpoint = getPredictEndpoint();
+
+      traceRequestId.textContent = requestId;
+      setPredictLoading(true);
+      resultMeta.textContent = 'Enviando request al backend...';
+
+      const startedAt = performance.now();
+      renderJsonPayload({
+        request_id: requestId,
+        endpoint,
+        input: values,
+        output: null,
+        status: 'loading'
+      });
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(values)
+        });
+
+        const latencyMs = Math.round(performance.now() - startedAt);
+        let responseBody = null;
+
+        try {
+          responseBody = await response.json();
+        } catch (_error) {
+          responseBody = null;
+        }
+
+        if (!response.ok) {
+          const message = extractErrorMessage(
+            responseBody,
+            `Request fallida (HTTP ${response.status})`
+          );
+          latestPredictionUsd = null;
+          resultPrice.textContent = '$0';
+          resultExplanation.textContent = 'La API devolvió un error y no se obtuvo predicción.';
+          resultMeta.textContent = `Error HTTP ${response.status}: ${message}`;
+
+          renderJsonPayload({
+            request_id: requestId,
+            endpoint,
+            input: values,
+            output: responseBody,
+            status: 'error',
+            status_code: response.status,
+            latency_ms: latencyMs
+          });
+          return;
+        }
+
+        const approxValueUsd = Number(responseBody?.approx_value_usd);
+        if (!Number.isFinite(approxValueUsd)) {
+          throw new Error('La respuesta no incluye approx_value_usd numérico.');
+        }
+
+        latestPredictionUsd = approxValueUsd;
+        resultPrice.textContent = formatCurrency(approxValueUsd);
+        resultExplanation.textContent = createExplanation(values, approxValueUsd);
+        resultMeta.textContent = `OK (${latencyMs} ms) · unit: ${responseBody.unit} · model_uri: ${responseBody.model_uri}`;
+
+        renderJsonPayload({
+          request_id: requestId,
+          endpoint,
+          input: values,
+          output: responseBody,
+          status: 'success',
+          status_code: response.status,
+          latency_ms: latencyMs
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Error desconocido';
+        latestPredictionUsd = null;
+        resultPrice.textContent = '$0';
+        resultExplanation.textContent = 'No se pudo conectar con FastAPI para predecir.';
+        resultMeta.textContent = `Error de conexión: ${message}`;
+
+        renderJsonPayload({
+          request_id: requestId,
+          endpoint,
+          input: values,
+          output: {
+            error: message
+          },
+          status: 'error'
+        });
+      } finally {
+        setPredictLoading(false);
+      }
+    }
+
+    function formatBatchNumber(value, digits) {
+      const numericValue = Number(value);
+      if (!Number.isFinite(numericValue)) {
+        return '-';
+      }
+      return numericValue.toFixed(digits);
+    }
+
+    async function estimateCsvRows(file) {
+      const text = await file.text();
+      const lines = text
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+
+      if (lines.length === 0) {
+        return 0;
+      }
+
+      // Discount header row.
+      return Math.max(lines.length - 1, 0);
+    }
+
+    function renderBatchRows(rows) {
+      batchTableBody.innerHTML = '';
+
+      if (!Array.isArray(rows) || rows.length === 0) {
+        const emptyRow = document.createElement('tr');
+        emptyRow.innerHTML = '<td colspan="8" class="table-empty">No hay filas para mostrar.</td>';
+        batchTableBody.appendChild(emptyRow);
+        return;
+      }
+
+      const sortedRows = [...rows].sort((left, right) => {
+        const leftError = typeof left?.error === 'string' ? left.error.trim() : '';
+        const rightError = typeof right?.error === 'string' ? right.error.trim() : '';
+        const leftHasError = leftError.length > 0;
+        const rightHasError = rightError.length > 0;
+
+        if (leftHasError !== rightHasError) {
+          return leftHasError ? -1 : 1;
+        }
+
+        if (leftHasError && rightHasError) {
+          const byError = leftError.localeCompare(rightError);
+          if (byError !== 0) {
+            return byError;
+          }
+        }
+
+        const leftRowId = Number(left?.row_id);
+        const rightRowId = Number(right?.row_id);
+
+        if (Number.isFinite(leftRowId) && Number.isFinite(rightRowId)) {
+          return leftRowId - rightRowId;
+        }
+
+        return 0;
+      });
+
+      sortedRows.forEach((row) => {
+        const features = row && typeof row.features === 'object' ? row.features : {};
+        const tr = document.createElement('tr');
+        const errorText = typeof row?.error === 'string' && row.error.trim() ? row.error.trim() : '-';
+        const predictionValue = Number(row?.prediction);
+        const approxValueUsd = Number(row?.approx_value_usd);
+
+        tr.innerHTML = `
+          <td>${row?.row_id ?? '-'}</td>
+          <td class="num">${formatBatchNumber(features.MedInc, 2)}</td>
+          <td class="num">${formatBatchNumber(features.HouseAge, 1)}</td>
+          <td class="num">${formatBatchNumber(features.Latitude, 2)}</td>
+          <td class="num">${formatBatchNumber(features.Longitude, 2)}</td>
+          <td class="num">${Number.isFinite(predictionValue) ? predictionValue.toFixed(4) : '-'}</td>
+          <td class="num">${Number.isFinite(approxValueUsd) ? formatCurrency(approxValueUsd) : '-'}</td>
+          <td class="${errorText === '-' ? '' : 'error-cell'}">${errorText}</td>
+        `;
+
+        batchTableBody.appendChild(tr);
+      });
+    }
+
+	    async function updateBatchPrediction() {
+	      const selectedFile = batchFileInput.files && batchFileInput.files[0];
+	      if (!selectedFile) {
+	        batchStatus.textContent = 'Selecciona un fichero CSV antes de ejecutar el batch.';
+	        return;
+	      }
+
+      try {
+	        const estimatedRows = await estimateCsvRows(selectedFile);
+	        if (estimatedRows > BATCH_MAX_ROWS) {
+	          batchStatus.textContent = `El fichero supera el límite permitido: ${estimatedRows} filas > ${BATCH_MAX_ROWS}.`;
+	          renderBatchRows([]);
+	          renderBatchPlaceholdersFromError(
+	            traceRequestId.textContent || '--',
+	            `Fichero rechazado por límite de filas (${estimatedRows} > ${BATCH_MAX_ROWS}).`
+	          );
+	          return;
+	        }
+	      } catch (_error) {
+	        batchStatus.textContent = 'No se pudo validar el número de filas del CSV antes del envío.';
+	        renderBatchRows([]);
+	        renderBatchPlaceholdersFromError(
+	          traceRequestId.textContent || '--',
+	          'No se pudo leer el CSV para estimar filas.'
+	        );
+	        return;
+	      }
+
+      const requestId = generateRequestId();
+      const endpoint = getBatchPredictEndpoint();
+      traceRequestId.textContent = requestId;
+      setBatchLoading(true);
+      batchStatus.textContent = `Subiendo ${selectedFile.name} al backend...`;
+
+      renderJsonPayload({
+        request_id: requestId,
+        endpoint,
+        input: {
+          file_name: selectedFile.name,
+          file_size_bytes: selectedFile.size,
+        },
+        output: null,
+        status: 'loading_batch',
+      });
+
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+
+      const startedAt = performance.now();
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          body: formData,
+        });
+
+        const latencyMs = Math.round(performance.now() - startedAt);
+        let responseBody = null;
+        try {
+          responseBody = await response.json();
+        } catch (_error) {
+          responseBody = null;
+        }
+
+	        if (!response.ok) {
+	          const message = extractErrorMessage(
+	            responseBody,
+	            `Request fallida (HTTP ${response.status})`
+	          );
+	          batchStatus.textContent = `Error HTTP ${response.status}: ${message}`;
+	          renderBatchRows([]);
+	          renderBatchPlaceholdersFromError(requestId, `Error HTTP ${response.status}: ${message}`);
+	          renderJsonPayload({
+	            request_id: requestId,
+	            endpoint,
+	            input: { file_name: selectedFile.name, file_size_bytes: selectedFile.size },
+	            output: responseBody,
+            status: 'error',
+            status_code: response.status,
+            latency_ms: latencyMs,
+          });
+          return;
+        }
+
+        const summary = responseBody?.summary || {};
+        const totalRows = Number(summary.total_rows);
+        const validRows = Number(summary.valid_rows);
+        const invalidRows = Number(summary.invalid_rows);
+	        const modelUri = typeof summary.model_uri === 'string' ? summary.model_uri : 'n/a';
+	        const rows = Array.isArray(responseBody?.rows) ? responseBody.rows : [];
+
+	        renderBatchRows(rows);
+	        renderBatchPlaceholdersFromResult(responseBody, requestId, latencyMs);
+	        batchStatus.textContent = `OK (${latencyMs} ms) · válidas: ${validRows}/${totalRows} · inválidas: ${invalidRows} · model_uri: ${modelUri}`;
+
+        renderJsonPayload({
+          request_id: requestId,
+          endpoint,
+          input: { file_name: selectedFile.name, file_size_bytes: selectedFile.size },
+          output: responseBody,
+          status: 'success',
+          status_code: response.status,
+          latency_ms: latencyMs,
+        });
+	      } catch (error) {
+	        const message = error instanceof Error ? error.message : 'Error desconocido';
+	        batchStatus.textContent = `Error de conexión: ${message}`;
+	        renderBatchRows([]);
+	        renderBatchPlaceholdersFromError(requestId, `Error de conexión: ${message}`);
+	        renderJsonPayload({
+	          request_id: requestId,
+	          endpoint,
+	          input: { file_name: selectedFile.name, file_size_bytes: selectedFile.size },
+          output: {
+            error: message,
+          },
+          status: 'error',
+        });
+      } finally {
+        setBatchLoading(false);
+      }
+    }
+
+    function updateJsonOnly() {
+      const values = getValues();
+      const requestId = traceRequestId.textContent || generateRequestId();
+      renderJsonPayload({
+        request_id: requestId,
+        endpoint: getPredictEndpoint(),
+        input: values,
+        output: null,
+        status: 'ready_to_predict'
+      });
+    }
+
+    function resetValues() {
+      currentValues = { ...initialValues };
+      latestPredictionUsd = null;
+
+      Object.entries(featureConfig).forEach(([name, cfg]) => {
+        const slider = document.getElementById(name);
+        const valueTag = document.getElementById(`${name}Value`);
+        if (slider) {
+          slider.value = String(cfg.value);
+        }
+        if (valueTag) {
+          valueTag.textContent = cfg.value.toFixed(valuePrecision(cfg.step));
+        }
+      });
+
+      resultPrice.textContent = '$0';
+      resultExplanation.textContent = 'Ajusta variables y pulsa "Predecir precio" para consultar la API.';
+      resultMeta.textContent = 'Sin request enviada todavía.';
+      traceRequestId.textContent = generateRequestId();
+      updateJsonOnly();
+    }
+
+    function addMessage(text, type) {
+      if (chatEmptyState) {
+        chatEmptyState.remove();
+      }
+      const bubble = document.createElement('div');
+      bubble.className = `message ${type}`;
+      bubble.textContent = text;
+      chatLog.appendChild(bubble);
+      chatLog.scrollTop = chatLog.scrollHeight;
+      chatHistory.push({
+        role: type === 'user' ? 'user' : 'assistant',
+        content: text,
+      });
+    }
+
+    async function sendChat() {
+      const text = chatInput.value.trim();
+      if (!text || isChatLoading) {
+        return;
+      }
+
+      addMessage(text, 'user');
+      chatInput.value = '';
+      setChatLoading(true);
+      const endpoint = getAgentChatEndpoint();
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            message: text,
+            input_items: agentInputItems,
+            max_turns: 6,
+          }),
+        });
+
+        let responseBody = null;
+        try {
+          responseBody = await response.json();
+        } catch (_error) {
+          responseBody = null;
+        }
+
+        if (!response.ok) {
+          const message = extractErrorMessage(
+            responseBody,
+            `Request fallida (HTTP ${response.status})`
+          );
+          addMessage(`Error del runtime: ${message}`, 'assistant');
+          return;
+        }
+
+        if (Array.isArray(responseBody?.input_items)) {
+          agentInputItems = responseBody.input_items;
+        }
+
+        const assistantMessage = typeof responseBody?.assistant_message === 'string'
+          ? responseBody.assistant_message.trim()
+          : '';
+
+        addMessage(
+          assistantMessage || 'El agente no devolvió un mensaje de texto.',
+          'assistant'
+        );
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Error desconocido';
+        addMessage(`No se pudo conectar con /agent/chat: ${message}`, 'assistant');
+      } finally {
+        setChatLoading(false);
+      }
+    }
+
+    predictButton.addEventListener('click', updatePrediction);
+    resetButton.addEventListener('click', resetValues);
+    batchPredictButton.addEventListener('click', updateBatchPrediction);
+    chatSendButton.addEventListener('click', sendChat);
+
+    batchFileInput.addEventListener('change', () => {
+      const selectedFile = batchFileInput.files && batchFileInput.files[0];
+      if (!selectedFile) {
+        batchStatus.textContent = 'Selecciona un CSV para ejecutar inferencia batch.';
+        return;
+      }
+      batchStatus.textContent = `Fichero seleccionado: ${selectedFile.name} (${selectedFile.size} bytes).`;
+    });
+
+    chatInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        sendChat();
+      }
+    });
+
+    quickPromptButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        if (isChatLoading) {
+          return;
+        }
+        const text = button.getAttribute('data-prompt') || '';
+        chatInput.value = text;
+        sendChat();
+      });
+    });
+
+    tabButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const targetId = button.getAttribute('data-tab-target');
+        if (targetId) {
+          setActiveTab(targetId);
+        }
+      });
+    });
+
+    const storedApiBaseUrl = window.localStorage.getItem(API_BASE_STORAGE_KEY);
+    applyApiBaseUrl(storedApiBaseUrl || DEFAULT_API_BASE_URL);
+    if (batchMaxRowsHint) {
+      batchMaxRowsHint.textContent = `Límite de filas (BATCH_MAX_ROWS): ${BATCH_MAX_ROWS}`;
+    }
+
+    apiBaseInput.addEventListener('blur', () => {
+      applyApiBaseUrl(apiBaseInput.value);
+    });
+
+    apiBaseInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        applyApiBaseUrl(apiBaseInput.value);
+      }
+    });
+
+	    bootstrapChatHistoryFromDom();
+	    resetBatchPlaceholders();
+	    setChatLoading(false);
+	    setActiveTab('tabSingle');
+    buildFeatureFields();
+    resetValues();
+  </script>
+</body>
+</html>
